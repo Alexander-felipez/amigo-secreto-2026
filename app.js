@@ -271,21 +271,29 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Ruleta de suspenso que desacelera suavemente y se detiene en el ganador real
-async function runRouletteSuspense(poolNames, winnerName, isRepeat) {
-  const candidates = poolNames.length > 0 ? poolNames : ['🎁 Sorpresa', '🎄 Navidad', '✨ Magia'];
+// Ruleta festiva de suspenso (SIN mostrar nombres de participantes)
+async function runRouletteSuspense(isRepeat) {
+  const mysteryIcons = [
+    '🎁 Regalo misterioso…',
+    '🎄 Girando la suerte…',
+    '✨ ¿Quién será?…',
+    '🎅 Buscando tu amigo…',
+    '⭐ Magia navideña…',
+    '❄️ En total secreto…',
+    '🔔 ¡Ya casi sale!…',
+  ];
   elRouletteSlot.classList.remove('winner');
 
   // Frecuencia progresivamente más lenta (efecto ruleta real)
   const delays = isRepeat
-    ? [75, 95, 130, 180, 250]
-    : [55, 55, 60, 65, 70, 80, 95, 115, 140, 175, 220, 280, 360];
+    ? [75, 95, 130, 180, 240]
+    : [55, 55, 60, 65, 70, 80, 95, 115, 140, 175, 220, 280, 340];
 
   let prev = '';
   for (let i = 0; i < delays.length; i++) {
-    let pick = candidates[Math.floor(Math.random() * candidates.length)];
-    if (candidates.length > 1 && pick === prev) {
-      pick = candidates[(candidates.indexOf(pick) + 1) % candidates.length];
+    let pick = mysteryIcons[Math.floor(Math.random() * mysteryIcons.length)];
+    if (pick === prev) {
+      pick = mysteryIcons[(mysteryIcons.indexOf(pick) + 1) % mysteryIcons.length];
     }
     prev = pick;
 
@@ -296,8 +304,8 @@ async function runRouletteSuspense(poolNames, winnerName, isRepeat) {
     await sleep(delays[i]);
   }
 
-  // Parada final en el ganador real
-  elRouletteSlot.textContent = `✨ ${winnerName} ✨`;
+  // Parada final antes de abrir la caja (el nombre aparece únicamente en la tarjeta final)
+  elRouletteSlot.textContent = '🎉 ¡Regalo listo! 🎉';
   elRouletteSlot.classList.add('winner');
 }
 
@@ -313,7 +321,7 @@ async function executeDraw(participant, carnet) {
   elGiftBox.classList.remove('opened');
   elGiftBox.classList.add('shaking');
   elRouletteSlot.classList.remove('winner', 'tick');
-  elRouletteSlot.textContent = '🎄 Mezclando nombres…';
+  elRouletteSlot.textContent = '🎄 Preparando sorteo…';
   elAnimTitle.textContent = participant.ya_sorteado
     ? 'Verificando tu carnet…'
     : 'Girando la ruleta navideña…';
@@ -339,12 +347,8 @@ async function executeDraw(participant, carnet) {
       return;
     }
 
-    // Ruleta visual con los demás nombres (nunca incluye al propio usuario)
-    const otherNames = participants
-      .filter((p) => p.id !== participant.id)
-      .map((p) => p.nombre);
-
-    await runRouletteSuspense(otherNames, result.amigo_secreto, result.ya_habia_sorteado);
+    // Ruleta visual sin mostrar ningún nombre de los participantes
+    await runRouletteSuspense(result.ya_habia_sorteado);
 
     // Animación de apertura de tapa + doble explosión de confeti festivo
     elGiftBox.classList.remove('shaking');
