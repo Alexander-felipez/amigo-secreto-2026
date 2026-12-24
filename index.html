@@ -39,6 +39,16 @@
       </div>
     </header>
 
+    <!-- AVISO IMPOSIBLE DE IGNORAR: REGLA DE REGALO -->
+    <div class="budget-banner" role="note">
+      <div class="budget-icon" aria-hidden="true">🎁</div>
+      <div class="budget-content">
+        <span class="budget-tag">REGLA OBLIGATORIA DEL SORTEO</span>
+        <p class="budget-main">El regalo debe ser <strong>arriba de Bs. 50</strong> 💸✨</p>
+        <p class="budget-sub">Léelo bien antes de participar para que nadie diga <em>“no me fijé”</em> 😉</p>
+      </div>
+    </div>
+
     <!-- TARJETA PRINCIPAL: FORMULARIO -->
     <section id="view-form" class="glass-card" aria-labelledby="form-title">
       <h2 id="form-title" class="card-title">Ingresa tus datos</h2>
@@ -88,7 +98,7 @@
       </form>
     </section>
 
-    <!-- TARJETA DE ANIMACIÓN: REGALO ABRIÉNDOSE -->
+    <!-- TARJETA DE ANIMACIÓN: RULETA + REGALO ABRIÉNDOSE -->
     <section id="view-animation" class="glass-card center-card hidden" aria-live="polite">
       <div class="gift-stage">
         <div id="gift-box" class="gift-box">
@@ -104,8 +114,17 @@
           <div class="gift-glow"></div>
         </div>
       </div>
-      <h2 id="anim-title" class="anim-title">Abriendo tu regalo…</h2>
-      <p class="anim-subtitle">Preparando tu resultado en total secreto ✨</p>
+
+      <div class="roulette-frame" aria-hidden="true">
+        <div class="roulette-pointer left">▶</div>
+        <div class="roulette-window">
+          <div id="roulette-slot" class="roulette-slot">🎄 Girando…</div>
+        </div>
+        <div class="roulette-pointer right">◀</div>
+      </div>
+
+      <h2 id="anim-title" class="anim-title">Girando la ruleta navideña…</h2>
+      <p id="anim-subtitle" class="anim-subtitle">Preparando tu resultado en total secreto ✨</p>
     </section>
 
     <!-- TARJETA DE RESULTADO REVELADO -->
@@ -114,14 +133,20 @@
       <p class="result-greeting">
         Hola, <strong id="result-user-name"></strong>
       </p>
-      <p class="result-label">Tu Amigo Secreto es:</p>
+      <p class="result-label">🎉 Tu Amigo Secreto es:</p>
 
       <div class="secret-reveal-box">
+        <div class="reveal-shine" aria-hidden="true"></div>
         <span class="reveal-ornament top-left" aria-hidden="true">❄</span>
         <span class="reveal-ornament top-right" aria-hidden="true">❄</span>
+        <div class="reveal-crown" aria-hidden="true">🎁✨🎄</div>
         <h2 id="result-secret-name" class="secret-name"></h2>
         <span class="reveal-ornament bottom-left" aria-hidden="true">✦</span>
         <span class="reveal-ornament bottom-right" aria-hidden="true">✦</span>
+      </div>
+
+      <div class="result-budget-reminder">
+        💸 <strong>Recuerda:</strong> el regalo debe ser <strong>arriba de Bs. 50</strong> 🎁
       </div>
 
       <p id="result-footer-note" class="result-note">
@@ -162,7 +187,8 @@
       </div>
 
       <p class="modal-warning">
-        ⚠️ Una vez confirmado, este carnet quedará ligado permanentemente a tu nombre y tu Amigo Secreto no podrá cambiarse ni volver a sortearse.
+        ⚠️ Una vez confirmado, este carnet quedará ligado permanentemente a tu nombre y tu Amigo Secreto no podrá cambiarse ni volver a sortearse.<br /><br />
+        🎁 <strong>Recuerda:</strong> el regalo debe ser <strong>arriba de Bs. 50</strong>.
       </p>
 
       <div class="modal-actions">

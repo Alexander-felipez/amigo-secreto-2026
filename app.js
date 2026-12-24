@@ -29,6 +29,8 @@ const elViewAnim = document.getElementById('view-animation');
 const elViewResult = document.getElementById('view-result');
 const elGiftBox = document.getElementById('gift-box');
 const elAnimTitle = document.getElementById('anim-title');
+const elAnimSubtitle = document.getElementById('anim-subtitle');
+const elRouletteSlot = document.getElementById('roulette-slot');
 
 const elResultBadge = document.getElementById('result-badge');
 const elResultUserName = document.getElementById('result-user-name');
@@ -265,31 +267,66 @@ elModalConfirm.addEventListener('click', () => {
   executeDraw(participant, carnet);
 });
 
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Ruleta de suspenso que desacelera suavemente y se detiene en el ganador real
+async function runRouletteSuspense(poolNames, winnerName, isRepeat) {
+  const candidates = poolNames.length > 0 ? poolNames : ['🎁 Sorpresa', '🎄 Navidad', '✨ Magia'];
+  elRouletteSlot.classList.remove('winner');
+
+  // Frecuencia progresivamente más lenta (efecto ruleta real)
+  const delays = isRepeat
+    ? [75, 95, 130, 180, 250]
+    : [55, 55, 60, 65, 70, 80, 95, 115, 140, 175, 220, 280, 360];
+
+  let prev = '';
+  for (let i = 0; i < delays.length; i++) {
+    let pick = candidates[Math.floor(Math.random() * candidates.length)];
+    if (candidates.length > 1 && pick === prev) {
+      pick = candidates[(candidates.indexOf(pick) + 1) % candidates.length];
+    }
+    prev = pick;
+
+    elRouletteSlot.textContent = pick;
+    elRouletteSlot.classList.add('tick');
+    await sleep(Math.min(45, delays[i] / 2));
+    elRouletteSlot.classList.remove('tick');
+    await sleep(delays[i]);
+  }
+
+  // Parada final en el ganador real
+  elRouletteSlot.textContent = `✨ ${winnerName} ✨`;
+  elRouletteSlot.classList.add('winner');
+}
+
 async function executeDraw(participant, carnet) {
   isBusy = true;
   updateFormState();
   hideError();
 
-  // Mostrar animación de regalo agitándose
+  // Mostrar animación de regalo agitándose + ruleta girando
   elViewForm.classList.add('hidden');
   elViewResult.classList.add('hidden');
   elViewAnim.classList.remove('hidden');
   elGiftBox.classList.remove('opened');
   elGiftBox.classList.add('shaking');
+  elRouletteSlot.classList.remove('winner', 'tick');
+  elRouletteSlot.textContent = '🎄 Mezclando nombres…';
   elAnimTitle.textContent = participant.ya_sorteado
     ? 'Verificando tu carnet…'
-    : 'Abriendo tu regalo…';
-
-  const minSuspense = new Promise((resolve) => setTimeout(resolve, 1350));
+    : 'Girando la ruleta navideña…';
+  elAnimSubtitle.textContent = participant.ya_sorteado
+    ? 'Recuperando tu Amigo Secreto asignado 🔒'
+    : '¡Suerte! Preparando tu regalo en total secreto ✨';
 
   try {
-    const [result] = await Promise.all([
-      callRpc('amigo_secreto_tmp_sortear', {
-        p_participante_id: participant.id,
-        p_carnet: carnet,
-      }),
-      minSuspense,
-    ]);
+    // Consultar el resultado real en Supabase
+    const result = await callRpc('amigo_secreto_tmp_sortear', {
+      p_participante_id: participant.id,
+      p_carnet: carnet,
+    });
 
     if (!result || !result.ok) {
       elViewAnim.classList.add('hidden');
@@ -302,15 +339,23 @@ async function executeDraw(participant, carnet) {
       return;
     }
 
-    // Animación de apertura de tapa + confeti festivo
+    // Ruleta visual con los demás nombres (nunca incluye al propio usuario)
+    const otherNames = participants
+      .filter((p) => p.id !== participant.id)
+      .map((p) => p.nombre);
+
+    await runRouletteSuspense(otherNames, result.amigo_secreto, result.ya_habia_sorteado);
+
+    // Animación de apertura de tapa + doble explosión de confeti festivo
     elGiftBox.classList.remove('shaking');
     elGiftBox.classList.add('opened');
-    elAnimTitle.textContent = '¡Aquí está tu Amigo Secreto!';
+    elAnimTitle.textContent = '🎉 ¡Aquí está tu Amigo Secreto!';
+    elAnimSubtitle.textContent = 'Recuerda: el regalo es arriba de Bs. 50 🎁';
     launchConfetti();
 
-    await new Promise((resolve) => setTimeout(resolve, 680));
+    await sleep(950);
 
-    // Mostrar resultado final
+    // Mostrar tarjeta de resultado final + segunda oleada de confeti
     elResultUserName.textContent = result.tu_nombre;
     elResultSecretName.textContent = result.amigo_secreto;
 
@@ -326,6 +371,7 @@ async function executeDraw(participant, carnet) {
 
     elViewAnim.classList.add('hidden');
     elViewResult.classList.remove('hidden');
+    launchConfetti();
 
     // Actualizar contador en segundo plano
     await loadParticipants();
