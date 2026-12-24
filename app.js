@@ -354,7 +354,7 @@ async function executeDraw(participant, carnet) {
     elGiftBox.classList.remove('shaking');
     elGiftBox.classList.add('opened');
     elAnimTitle.textContent = '🎉 ¡Aquí está tu Amigo Secreto!';
-    elAnimSubtitle.textContent = 'Recuerda: el regalo es arriba de Bs. 50 🎁';
+    elAnimSubtitle.textContent = 'Recuerda: valor de Bs. 50 para arriba 🎁';
     launchConfetti();
 
     await sleep(950);
